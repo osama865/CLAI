@@ -1,0 +1,53 @@
+#!/bin/bash
+
+# Initialize variables
+prompt=""
+ext=""
+
+# Process command-line arguments
+for arg in "$@"; do
+    case "$arg" in
+        --prompt=*)
+            prompt="${arg#*=}"
+            ;;
+        --ext=*)
+            ext="${arg#*=}"
+            ;;
+        *)
+            # Ignore unrecognized arguments
+            ;;
+    esac
+done
+
+# Check if no file names and directory path are provided
+if [[ $# -lt 4 ]]; then
+    echo "Insufficient arguments. Usage: $0 --prompt=\"enter your prompt here\" --ext=\"enter your file extension.test.js\" <file1> <file2> ... <directory>"
+    exit 1
+fi
+
+# Extract the directory path from the last argument
+directory="${!#}"
+
+# Check if the directory exists
+if [[ ! -d "$directory" ]]; then
+    echo "Directory '$directory' does not exist."
+    exit 1
+fi
+
+# Loop through the provided file names
+for ((i = 2; i <= $# - 1; i++)); do
+    file="${!i}"
+    if [[ -f "$file" ]]; then
+        file=$(basename "$file")
+        # Call bot.sh script for each file
+        # Modify the file name
+        newFile="$directory/${file%.js}$ext"
+        # sleep 10 seconds to avoid the rate limit
+        # ./bot.sh "$prompt" "$file" "$newFile"
+        node /home/xenomorph/nodebot/index.js "$prompt" "$file" "$newFile"
+        echo "$newFile"
+        sleep 8
+    else
+        echo "File '$file' does not exist."
+    fi
+done

@@ -1,0 +1,47 @@
+test("rename conf object", () => {
+  const conf = {
+    name: "container1",
+    image: "image1",
+    port: 8080,
+  };
+
+  const renamedConf = {
+    containerName: "container1",
+    imageName: "image1",
+    containerPort: 8080,
+  };
+
+  expect(renameConfObject(conf)).toEqual(renamedConf);
+});
+
+test("assign free port", () => {
+  return get_port().then((port) => {
+    expect(typeof port).toBe("number");
+  });
+});
+
+test("save container to database", () => {
+  const containerInfo = {
+    containerName: "container1",
+    imageName: "image1",
+    containerPort: 8080,
+  };
+
+  return saveContainerToDatabase(containerInfo).then((result) => {
+    expect(result).toBe(true);
+  });
+});
+
+test("store container code in database", () => {
+  const containerInfo = {
+    containerName: "container1",
+    imageName: "image1",
+    containerPort: 8080,
+  };
+
+  return docker.createContainer(containerInfo).then((container) => {
+    return saveContainerToDatabase(container).then((result) => {
+      expect(result).toBe(true);
+    });
+  });
+});
